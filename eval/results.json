@@ -1,0 +1,514 @@
+[
+  {
+    "id": "S001",
+    "oracle_violations": [
+      "ssh_empty_password"
+    ],
+    "detected": []
+  },
+  {
+    "id": "S002",
+    "oracle_violations": [],
+    "detected": [
+      "public_port"
+    ]
+  },
+  {
+    "id": "S003",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "ssh_empty_password"
+    ],
+    "detected": [
+      "public_port",
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S004",
+    "oracle_violations": [],
+    "detected": []
+  },
+  {
+    "id": "S005",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "ssh_root_login",
+      "ssh_empty_password",
+      "firewall",
+      "public_port",
+      "updates"
+    ],
+    "detected": [
+      "firewall",
+      "public_port",
+      "ssh_password_auth",
+      "ssh_root_login",
+      "updates"
+    ]
+  },
+  {
+    "id": "S006",
+    "oracle_violations": [],
+    "detected": []
+  },
+  {
+    "id": "S007",
+    "oracle_violations": [
+      "public_port"
+    ],
+    "detected": [
+      "public_port"
+    ]
+  },
+  {
+    "id": "S008",
+    "oracle_violations": [
+      "updates"
+    ],
+    "detected": [
+      "updates"
+    ]
+  },
+  {
+    "id": "S009",
+    "oracle_violations": [
+      "ssh_password_auth"
+    ],
+    "detected": [
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S010",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "ssh_root_login",
+      "ssh_empty_password"
+    ],
+    "detected": [
+      "ssh_password_auth",
+      "ssh_root_login"
+    ]
+  },
+  {
+    "id": "S011",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "ssh_root_login",
+      "firewall",
+      "public_port"
+    ],
+    "detected": [
+      "firewall",
+      "public_port",
+      "ssh_password_auth",
+      "ssh_root_login"
+    ]
+  },
+  {
+    "id": "S012",
+    "oracle_violations": [],
+    "detected": []
+  },
+  {
+    "id": "S013",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "ssh_root_login",
+      "ssh_empty_password"
+    ],
+    "detected": [
+      "ssh_password_auth",
+      "ssh_root_login"
+    ]
+  },
+  {
+    "id": "S014",
+    "oracle_violations": [],
+    "detected": []
+  },
+  {
+    "id": "S015",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "ssh_empty_password"
+    ],
+    "detected": [
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S016",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "public_port"
+    ],
+    "detected": [
+      "public_port",
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S017",
+    "oracle_violations": [
+      "public_port"
+    ],
+    "detected": [
+      "public_port"
+    ]
+  },
+  {
+    "id": "S018",
+    "oracle_violations": [
+      "ssh_password_auth"
+    ],
+    "detected": [
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S019",
+    "oracle_violations": [
+      "ssh_password_auth"
+    ],
+    "detected": [
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S020",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "public_port",
+      "updates"
+    ],
+    "detected": [
+      "public_port",
+      "ssh_password_auth",
+      "updates"
+    ]
+  },
+  {
+    "id": "S021",
+    "oracle_violations": [
+      "firewall",
+      "public_port"
+    ],
+    "detected": [
+      "firewall",
+      "public_port"
+    ]
+  },
+  {
+    "id": "S022",
+    "oracle_violations": [
+      "updates"
+    ],
+    "detected": [
+      "updates"
+    ]
+  },
+  {
+    "id": "S023",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "ssh_empty_password",
+      "updates"
+    ],
+    "detected": [
+      "ssh_password_auth",
+      "updates"
+    ]
+  },
+  {
+    "id": "S024",
+    "oracle_violations": [
+      "ssh_root_login"
+    ],
+    "detected": [
+      "ssh_root_login"
+    ]
+  },
+  {
+    "id": "S025",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "public_port"
+    ],
+    "detected": [
+      "public_port",
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S026",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "ssh_root_login",
+      "ssh_empty_password",
+      "firewall",
+      "public_port"
+    ],
+    "detected": [
+      "firewall",
+      "public_port",
+      "ssh_password_auth",
+      "ssh_root_login"
+    ]
+  },
+  {
+    "id": "S027",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "firewall",
+      "public_port"
+    ],
+    "detected": [
+      "firewall",
+      "public_port",
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S028",
+    "oracle_violations": [
+      "firewall"
+    ],
+    "detected": [
+      "firewall"
+    ]
+  },
+  {
+    "id": "S029",
+    "oracle_violations": [
+      "ssh_empty_password"
+    ],
+    "detected": [
+      "public_port"
+    ]
+  },
+  {
+    "id": "S030",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "updates"
+    ],
+    "detected": [
+      "ssh_password_auth",
+      "updates"
+    ]
+  },
+  {
+    "id": "S031",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "firewall",
+      "public_port"
+    ],
+    "detected": [
+      "firewall",
+      "public_port",
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S032",
+    "oracle_violations": [
+      "ssh_password_auth"
+    ],
+    "detected": [
+      "public_port",
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S033",
+    "oracle_violations": [],
+    "detected": [
+      "public_port"
+    ]
+  },
+  {
+    "id": "S034",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "ssh_empty_password",
+      "firewall"
+    ],
+    "detected": [
+      "firewall",
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S035",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "ssh_empty_password",
+      "updates"
+    ],
+    "detected": [
+      "public_port",
+      "ssh_password_auth",
+      "updates"
+    ]
+  },
+  {
+    "id": "S036",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "ssh_root_login",
+      "updates"
+    ],
+    "detected": [
+      "public_port",
+      "ssh_password_auth",
+      "ssh_root_login",
+      "updates"
+    ]
+  },
+  {
+    "id": "S037",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "updates"
+    ],
+    "detected": [
+      "public_port",
+      "ssh_password_auth",
+      "updates"
+    ]
+  },
+  {
+    "id": "S038",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "ssh_empty_password",
+      "firewall"
+    ],
+    "detected": [
+      "firewall",
+      "public_port",
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S039",
+    "oracle_violations": [
+      "ssh_password_auth"
+    ],
+    "detected": [
+      "public_port",
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S040",
+    "oracle_violations": [],
+    "detected": []
+  },
+  {
+    "id": "S041",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "updates"
+    ],
+    "detected": [
+      "public_port",
+      "ssh_password_auth",
+      "updates"
+    ]
+  },
+  {
+    "id": "S042",
+    "oracle_violations": [
+      "updates"
+    ],
+    "detected": [
+      "updates"
+    ]
+  },
+  {
+    "id": "S043",
+    "oracle_violations": [
+      "updates"
+    ],
+    "detected": [
+      "public_port",
+      "updates"
+    ]
+  },
+  {
+    "id": "S044",
+    "oracle_violations": [
+      "ssh_password_auth"
+    ],
+    "detected": [
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S045",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "firewall"
+    ],
+    "detected": [
+      "firewall",
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S046",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "ssh_empty_password",
+      "public_port"
+    ],
+    "detected": [
+      "public_port",
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S047",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "public_port"
+    ],
+    "detected": [
+      "public_port",
+      "ssh_password_auth"
+    ]
+  },
+  {
+    "id": "S048",
+    "oracle_violations": [
+      "firewall"
+    ],
+    "detected": [
+      "firewall",
+      "public_port"
+    ]
+  },
+  {
+    "id": "S049",
+    "oracle_violations": [],
+    "detected": []
+  },
+  {
+    "id": "S050",
+    "oracle_violations": [
+      "ssh_password_auth",
+      "ssh_root_login",
+      "firewall"
+    ],
+    "detected": [
+      "firewall",
+      "public_port",
+      "ssh_password_auth",
+      "ssh_root_login"
+    ]
+  }
+]

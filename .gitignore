@@ -16,3 +16,6 @@ report/day23-demo/
 
 # Local project archives
 project.tar.gz
+
+eval/out/
+report/mvp/

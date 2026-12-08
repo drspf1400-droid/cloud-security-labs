@@ -1,0 +1,29 @@
+name: Detection Evaluation
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'eval/**'
+      - 'modules/**'
+      - 'checker.sh'
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run detection evaluation (real checker vs labeled corpus)
+        run: |
+          python3 eval/run_eval.py
+          echo "--- metrics ---"
+          python3 eval/compute_metrics.py
+
+      - name: Upload metrics artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: detection-metrics
+          path: |
+            eval/metrics.json
+            eval/results.json

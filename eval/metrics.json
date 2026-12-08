@@ -1,0 +1,75 @@
+{
+  "per_type": {
+    "ssh_password_auth": {
+      "tp": 30,
+      "fp": 0,
+      "fn": 0,
+      "tn": 20,
+      "recall": 1.0,
+      "precision": 1.0,
+      "fpr": 0.0,
+      "accuracy": 1.0
+    },
+    "ssh_root_login": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "tn": 42,
+      "recall": 1.0,
+      "precision": 1.0,
+      "fpr": 0.0,
+      "accuracy": 1.0
+    },
+    "ssh_empty_password": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 13,
+      "tn": 37,
+      "recall": 0.0,
+      "precision": null,
+      "fpr": 0.0,
+      "accuracy": 0.74
+    },
+    "firewall": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "tn": 38,
+      "recall": 1.0,
+      "precision": 1.0,
+      "fpr": 0.0,
+      "accuracy": 1.0
+    },
+    "public_port": {
+      "tp": 13,
+      "fp": 14,
+      "fn": 0,
+      "tn": 23,
+      "recall": 1.0,
+      "precision": 0.48148148148148145,
+      "fpr": 0.3783783783783784,
+      "accuracy": 0.72
+    },
+    "updates": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "tn": 38,
+      "recall": 1.0,
+      "precision": 1.0,
+      "fpr": 0.0,
+      "accuracy": 1.0
+    }
+  },
+  "overall": {
+    "tp": 75,
+    "fp": 14,
+    "fn": 13,
+    "tn": 198,
+    "total_evaluations": 300,
+    "recall": 0.8522727272727273,
+    "precision": 0.8426966292134831,
+    "fpr": 0.0660377358490566,
+    "accuracy": 0.91
+  }
+}
