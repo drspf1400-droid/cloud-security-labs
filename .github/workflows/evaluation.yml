@@ -1,10 +1,10 @@
-name: Detection Evaluation
+name: Evaluation
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'eval/**'
+      - 'evaluation/**'
       - 'modules/**'
       - 'checker.sh'
 
@@ -14,16 +14,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run detection evaluation (real checker vs labeled corpus)
-        run: |
-          python3 eval/run_eval.py
-          echo "--- metrics ---"
-          python3 eval/compute_metrics.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-      - name: Upload metrics artifact
+      - name: Install dependencies
+        run: pip install cryptography
+
+      - name: Run the manuscript evaluation
+        run: python -m evaluation.run_all
+
+      - name: Upload results
         uses: actions/upload-artifact@v4
         with:
-          name: detection-metrics
-          path: |
-            eval/metrics.json
-            eval/results.json
+          name: evaluation-results
+          path: evaluation/results/
