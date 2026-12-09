@@ -1,0 +1,9 @@
+{
+  "signature_valid": true,
+  "tamper_detected": true,
+  "wrong_key_rejected": true,
+  "chain_valid": true,
+  "chain_message": "3 entries verified",
+  "deletion_detected": true,
+  "all_passed": true
+}

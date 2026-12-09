@@ -1,0 +1,117 @@
+{
+  "detection": {
+    "scenarios": 50,
+    "condition_evaluations": 250,
+    "true_positives": 75,
+    "false_positives": 20,
+    "true_negatives": 155,
+    "false_negatives_in_scope": 0,
+    "uncovered_cases": 13,
+    "injected_misconfigurations": 88,
+    "precision": 0.7894736842105263,
+    "recall_in_scope": 1.0,
+    "recall_corpus": 0.8522727272727273,
+    "f1_in_scope": 0.8823529411764706,
+    "false_positive_rate": 0.08,
+    "specificity": 0.8857142857142857,
+    "accuracy": 0.92,
+    "evaluation_seconds": 0.00025509996339678764,
+    "per_check": {
+      "ssh_root_login": {
+        "tp": 17,
+        "fp": 3,
+        "tn": 30,
+        "fn": 0
+      },
+      "ssh_password_auth": {
+        "tp": 14,
+        "fp": 0,
+        "tn": 36,
+        "fn": 0
+      },
+      "firewall": {
+        "tp": 15,
+        "fp": 4,
+        "tn": 31,
+        "fn": 0
+      },
+      "management_ports": {
+        "tp": 17,
+        "fp": 0,
+        "tn": 33,
+        "fn": 0
+      },
+      "public_web_ports": {
+        "tp": 12,
+        "fp": 13,
+        "tn": 25,
+        "fn": 0
+      }
+    }
+  },
+  "guardrails": {
+    "cases": 7,
+    "passed": 7,
+    "all_passed": true,
+    "results": [
+      {
+        "case": "production + approved",
+        "environment": "production",
+        "expected": "dry-run",
+        "actual": "dry-run",
+        "passed": true
+      },
+      {
+        "case": "lab + approved",
+        "environment": "lab",
+        "expected": "apply",
+        "actual": "apply",
+        "passed": true
+      },
+      {
+        "case": "staging + approved",
+        "environment": "staging",
+        "expected": "dry-run",
+        "actual": "dry-run",
+        "passed": true
+      },
+      {
+        "case": "production + unapproved",
+        "environment": "production",
+        "expected": "blocked",
+        "actual": "blocked",
+        "passed": true
+      },
+      {
+        "case": "lab + unapproved",
+        "environment": "lab",
+        "expected": "blocked",
+        "actual": "blocked",
+        "passed": true
+      },
+      {
+        "case": "unknown environment",
+        "environment": "test",
+        "expected": "blocked",
+        "actual": "blocked",
+        "passed": true
+      },
+      {
+        "case": "unknown finding",
+        "environment": "lab",
+        "expected": "blocked",
+        "actual": "blocked",
+        "passed": true
+      }
+    ]
+  },
+  "evidence": {
+    "signature_valid": true,
+    "tamper_detected": true,
+    "wrong_key_rejected": true,
+    "chain_valid": true,
+    "chain_message": "3 entries verified",
+    "deletion_detected": true,
+    "all_passed": true
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "cases": 7,
+  "passed": 7,
+  "all_passed": true,
+  "results": [
+    {
+      "case": "production + approved",
+      "environment": "production",
+      "expected": "dry-run",
+      "actual": "dry-run",
+      "passed": true
+    },
+    {
+      "case": "lab + approved",
+      "environment": "lab",
+      "expected": "apply",
+      "actual": "apply",
+      "passed": true
+    },
+    {
+      "case": "staging + approved",
+      "environment": "staging",
+      "expected": "dry-run",
+      "actual": "dry-run",
+      "passed": true
+    },
+    {
+      "case": "production + unapproved",
+      "environment": "production",
+      "expected": "blocked",
+      "actual": "blocked",
+      "passed": true
+    },
+    {
+      "case": "lab + unapproved",
+      "environment": "lab",
+      "expected": "blocked",
+      "actual": "blocked",
+      "passed": true
+    },
+    {
+      "case": "unknown environment",
+      "environment": "test",
+      "expected": "blocked",
+      "actual": "blocked",
+      "passed": true
+    },
+    {
+      "case": "unknown finding",
+      "environment": "lab",
+      "expected": "blocked",
+      "actual": "blocked",
+      "passed": true
+    }
+  ]
+}
