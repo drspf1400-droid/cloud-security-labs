@@ -1,0 +1,3 @@
+# Keep tracked manuscript outputs byte-stable across checkouts.
+artifacts/paper/latex/*.tex text eol=lf
+artifacts/paper/latex/*.json text eol=lf

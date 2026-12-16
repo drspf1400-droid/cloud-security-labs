@@ -2,7 +2,10 @@
 
 import argparse
 import json
+import os
 import re
+import stat
+import tempfile
 from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
@@ -142,14 +145,75 @@ def dry_run_assessment(
     return result
 
 
-def set_sshd_directive(config_path, directive, value):
-    path = Path(config_path)
+def _atomic_write_bytes(path, data):
+    """
+    Atomically replace *path* with *data*.
+
+    The temporary file is created in the same directory so
+    os.replace() stays on one filesystem. The target is either
+    left untouched or fully replaced; partial writes are never
+    visible at *path*.
+    """
+    path = Path(path)
 
     if not path.exists():
-        raise ValueError(f"SSH config not found: {path}")
+        raise ValueError(f"Target file not found: {path}")
 
-    lines = path.read_text().splitlines(keepends=True)
+    mode = stat.S_IMODE(path.stat().st_mode)
 
+    fd, temp_name = tempfile.mkstemp(
+        prefix=f".{path.name}.",
+        suffix=".tmp",
+        dir=str(path.parent),
+    )
+
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+
+        os.chmod(temp_name, mode)
+        os.replace(temp_name, path)
+        temp_name = None
+
+    finally:
+        if temp_name is not None:
+            try:
+                os.unlink(temp_name)
+            except FileNotFoundError:
+                pass
+
+    # Best-effort directory fsync (POSIX only). Durability of the
+    # directory entry must not turn a committed replacement into a
+    # reported failure after os.replace() has succeeded.
+    if hasattr(os, "O_DIRECTORY"):
+        try:
+            directory_fd = os.open(
+                str(path.parent),
+                os.O_RDONLY | os.O_DIRECTORY,
+            )
+        except OSError:
+            return
+
+        try:
+            os.fsync(directory_fd)
+        except OSError:
+            pass
+        finally:
+            os.close(directory_fd)
+
+
+def _atomic_write_text(path, content):
+    _atomic_write_bytes(path, content.encode("utf-8"))
+
+
+def render_sshd_directive(content, directive, value):
+    """
+    Return *content* with the active *directive* set to *value*.
+
+    Existing line endings are preserved and no file is written.
+    """
     pattern = re.compile(
         rf"^(\s*){re.escape(directive)}\s+.*$",
         re.IGNORECASE,
@@ -158,16 +222,26 @@ def set_sshd_directive(config_path, directive, value):
     output = []
     replaced = False
 
-    for line in lines:
-        raw = line.rstrip("\n")
+    for line in content.splitlines(keepends=True):
+        if line.endswith("\r\n"):
+            body = line[:-2]
+            ending = "\r\n"
+        elif line.endswith("\n"):
+            body = line[:-1]
+            ending = "\n"
+        elif line.endswith("\r"):
+            body = line[:-1]
+            ending = "\r"
+        else:
+            body = line
+            ending = ""
 
-        if not raw.lstrip().startswith("#"):
-            match = pattern.match(raw)
+        if not body.lstrip().startswith("#"):
+            match = pattern.match(body)
 
             if match:
-                newline = "\n" if line.endswith("\n") else ""
                 output.append(
-                    f"{match.group(1)}{directive} {value}{newline}"
+                    f"{match.group(1)}{directive} {value}{ending}"
                 )
                 replaced = True
                 continue
@@ -175,12 +249,36 @@ def set_sshd_directive(config_path, directive, value):
         output.append(line)
 
     if not replaced:
-        if output and not output[-1].endswith("\n"):
+        if output and not output[-1].endswith(("\n", "\r")):
             output[-1] += "\n"
 
         output.append(f"{directive} {value}\n")
 
-    path.write_text("".join(output))
+    return "".join(output)
+
+
+def set_sshd_directive(config_path, directive, value):
+    path = Path(config_path)
+
+    if not path.exists():
+        raise ValueError(f"SSH config not found: {path}")
+
+    original_bytes = path.read_bytes()
+
+    try:
+        content = original_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError(
+            "SSH config is not valid UTF-8; no changes were written."
+        ) from exc
+
+    updated = render_sshd_directive(
+        content,
+        directive,
+        value,
+    )
+
+    _atomic_write_text(path, updated)
 
 
 def verify_sshd_directive(
@@ -321,8 +419,16 @@ def safe_apply_ssh_root_login_remediation(
     environment="lab",
 ):
     """
-    Apply SSH remediation with automatic rollback if
+    Apply SSH remediation atomically with automatic rollback if
     post-remediation verification fails.
+
+    Safety properties:
+    - the target is either untouched or fully replaced atomically;
+    - any post-write verification failure or error triggers an
+      atomic restoration of the exact pre-remediation bytes;
+    - if restoration fails or cannot be verified, a critical
+      rollback_failed audit state is recorded and remediation
+      remains marked as applied (unrecovered).
     """
     ensure_remediation_approved(finding)
     ensure_policy_allows_apply(
@@ -340,7 +446,16 @@ def safe_apply_ssh_root_login_remediation(
     if not path.exists():
         raise ValueError(f"SSH config not found: {path}")
 
-    original_content = path.read_text()
+    original_bytes = path.read_bytes()
+
+    try:
+        original_content = original_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError(
+            "SSH config is not valid UTF-8; remediation aborted "
+            "without modifying the target."
+        ) from exc
+
     previous_status = finding["status"]
     ts = timestamp or utc_now()
 
@@ -350,12 +465,36 @@ def safe_apply_ssh_root_login_remediation(
     remediation = finding.setdefault("remediation", {})
     finding.setdefault("audit_trail", [])
 
-    # Apply controlled remediation.
-    set_sshd_directive(
-        path,
-        "PermitRootLogin",
-        "no",
-    )
+    # Atomic apply: the target is left untouched on any failure
+    # before os.replace() completes.
+    try:
+        updated_content = render_sshd_directive(
+            original_content,
+            "PermitRootLogin",
+            "no",
+        )
+        _atomic_write_text(path, updated_content)
+
+    except Exception as exc:
+        finding["audit_trail"].append({
+            "timestamp": ts,
+            "actor": actor,
+            "action": "remediation_apply_failed",
+            "from_status": previous_status,
+            "to_status": previous_status,
+            "mode": "apply",
+            "remediation_action": plan["action"],
+            "applied": False,
+            "note": (
+                "Atomic remediation write failed; "
+                f"target left unchanged: {exc}"
+            ),
+        })
+
+        raise RuntimeError(
+            "Remediation apply failed without modifying target: "
+            f"{exc}"
+        ) from exc
 
     remediation["plan"] = plan
     remediation["last_mode"] = "apply"
@@ -364,6 +503,7 @@ def safe_apply_ssh_root_login_remediation(
     remediation["applied_at"] = ts
     remediation["rollback_performed"] = False
     remediation["rollback_verified"] = False
+    remediation["rollback_failed"] = False
 
     finding["audit_trail"].append({
         "timestamp": ts,
@@ -377,7 +517,15 @@ def safe_apply_ssh_root_login_remediation(
         "note": note,
     })
 
-    verified = verify_ssh_root_login_disabled(path)
+    verification_error = None
+
+    try:
+        verified = bool(
+            verify_ssh_root_login_disabled(path)
+        )
+    except Exception as exc:
+        verified = False
+        verification_error = exc
 
     remediation["verified"] = verified
     remediation["verified_at"] = ts
@@ -399,7 +547,14 @@ def safe_apply_ssh_root_login_remediation(
 
         return finding
 
-    # Verification failed: start rollback.
+    verification_note = "Post-remediation verification failed."
+
+    if verification_error is not None:
+        verification_note = (
+            "Post-remediation verification raised an error: "
+            f"{verification_error}"
+        )
+
     finding["audit_trail"].append({
         "timestamp": ts,
         "actor": actor,
@@ -409,7 +564,7 @@ def safe_apply_ssh_root_login_remediation(
         "mode": "verification",
         "remediation_action": plan["action"],
         "applied": True,
-        "note": "Post-remediation verification failed.",
+        "note": verification_note,
     })
 
     finding["audit_trail"].append({
@@ -424,23 +579,37 @@ def safe_apply_ssh_root_login_remediation(
         "note": "Restoring pre-remediation configuration.",
     })
 
-    # Restore exact pre-remediation content.
-    path.write_text(original_content)
+    rollback_error = None
+    rollback_verified = False
 
-    rollback_verified = (
-        path.read_text() == original_content
-    )
+    # Atomic restoration of the exact pre-remediation bytes.
+    try:
+        _atomic_write_bytes(path, original_bytes)
+        rollback_verified = (
+            path.read_bytes() == original_bytes
+        )
+    except Exception as exc:
+        rollback_error = exc
+
+        try:
+            rollback_verified = (
+                path.read_bytes() == original_bytes
+            )
+        except Exception:
+            rollback_verified = False
 
     remediation["rollback_performed"] = True
     remediation["rollback_verified"] = rollback_verified
     remediation["rollback_at"] = ts
-    remediation["applied"] = False
-
-    # Finding remains approved because the security issue
-    # is unresolved after rollback.
-    finding["status"] = previous_status
 
     if rollback_verified:
+        remediation["rollback_failed"] = False
+        remediation["applied"] = False
+
+        # Finding remains approved because the security issue
+        # is unresolved after rollback.
+        finding["status"] = previous_status
+
         finding["audit_trail"].append({
             "timestamp": ts,
             "actor": actor,
@@ -457,6 +626,21 @@ def safe_apply_ssh_root_login_remediation(
             "Remediation verification failed; rollback completed"
         )
 
+    remediation["rollback_failed"] = True
+    remediation["applied"] = True
+
+    finding["status"] = previous_status
+
+    rollback_note = (
+        "Original configuration could not be verified after rollback."
+    )
+
+    if rollback_error is not None:
+        rollback_note = (
+            "Restoring original configuration failed: "
+            f"{rollback_error}"
+        )
+
     finding["audit_trail"].append({
         "timestamp": ts,
         "actor": actor,
@@ -465,12 +649,13 @@ def safe_apply_ssh_root_login_remediation(
         "to_status": previous_status,
         "mode": "rollback",
         "remediation_action": plan["action"],
-        "applied": False,
-        "note": "Original configuration could not be verified after rollback.",
+        "applied": True,
+        "note": rollback_note,
     })
 
     raise RuntimeError(
-        "CRITICAL: remediation verification failed and rollback verification failed"
+        "CRITICAL: remediation verification failed and rollback "
+        "verification failed"
     )
 
 def main():

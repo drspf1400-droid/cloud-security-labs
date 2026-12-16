@@ -14,7 +14,7 @@ I built Cloud Security Labs, an end-to-end Security Assurance MVP that transform
 
 The project includes role-aware approvals, trusted signer and approver registries, replay protection, integrity controls, signed policy manifests, Docker-based validation, GitHub Actions, JSON Schema validation, and fail-closed security gates.
 
-The current v1.2.0-rc1 release includes a reproducible demo and a validated baseline of 333 automated tests.
+The prepared v1.2.1 release includes a reproducible demo and a validated baseline of 373 automated tests on Linux CI.
 
 I am interested in remote opportunities in DevSecOps, Cloud Security, Security Automation, Platform Security, and Infrastructure Security.
 

@@ -1,0 +1,302 @@
+{
+  "generator": "scripts/build_paper_tables.py",
+  "macro_count": 149,
+  "macros": [
+    "EnvGitCommitShort",
+    "EnvPythonVersion",
+    "EnvWorkingTreeDirty",
+    "NumCtmcAssumed",
+    "NumCtmcDerived",
+    "NumCtmcMeasured",
+    "NumCtmcSymbols",
+    "NumEnvCpuLogical",
+    "NumEnvDirtyEntries",
+    "NumEnvInputFiles",
+    "NumEnvMemoryGiB",
+    "NumEvalAccuracy",
+    "NumEvalConditionEvaluations",
+    "NumEvalFOneInScope",
+    "NumEvalFalsePositiveRate",
+    "NumEvalFalsePositives",
+    "NumEvalInScopeFalseNegatives",
+    "NumEvalInjectedMisconfigurations",
+    "NumEvalPrecision",
+    "NumEvalRecallCorpus",
+    "NumEvalRecallInScope",
+    "NumEvalScenarios",
+    "NumEvalSpecificity",
+    "NumEvalTrueNegatives",
+    "NumEvalTruePositives",
+    "NumEvalUncoveredCases",
+    "NumEvidenceChecksPassed",
+    "NumEvidenceChecksTotal",
+    "NumFaultApplyFailCPHigh",
+    "NumFaultApplyFailCPLow",
+    "NumFaultApplyFailRate",
+    "NumFaultApplyFailSuccesses",
+    "NumFaultApplyFailTrials",
+    "NumFaultApplyFailWilsonHigh",
+    "NumFaultApplyFailWilsonLow",
+    "NumFaultCells",
+    "NumFaultCriticalCPHigh",
+    "NumFaultCriticalCPLow",
+    "NumFaultCriticalRate",
+    "NumFaultCriticalSuccesses",
+    "NumFaultCriticalTrials",
+    "NumFaultCriticalWilsonHigh",
+    "NumFaultCriticalWilsonLow",
+    "NumFaultMixedCPHigh",
+    "NumFaultMixedCPLow",
+    "NumFaultMixedRate",
+    "NumFaultMixedSuccesses",
+    "NumFaultMixedTrials",
+    "NumFaultMixedWilsonHigh",
+    "NumFaultMixedWilsonLow",
+    "NumFaultOverallCPHigh",
+    "NumFaultOverallCPLow",
+    "NumFaultOverallRate",
+    "NumFaultOverallWilsonHigh",
+    "NumFaultOverallWilsonLow",
+    "NumFaultRollbackCPHigh",
+    "NumFaultRollbackCPLow",
+    "NumFaultRollbackRate",
+    "NumFaultRollbackSuccesses",
+    "NumFaultRollbackTrials",
+    "NumFaultRollbackWilsonHigh",
+    "NumFaultRollbackWilsonLow",
+    "NumFaultSuccesses",
+    "NumFaultTrials",
+    "NumFormalActionLabels",
+    "NumFormalAiGuardedFiles",
+    "NumFormalDiameter",
+    "NumFormalDistinctStates",
+    "NumFormalDistinctTransitions",
+    "NumFormalGeneratedStates",
+    "NumFormalInitialStates",
+    "NumFormalInvariants",
+    "NumFormalInvariantsPassed",
+    "NumFormalTlaChecks",
+    "NumFormalTlaChecksPassed",
+    "NumFormalTransitions",
+    "NumGuardKillPassed",
+    "NumGuardKillRows",
+    "NumGuardrailCases",
+    "NumGuardrailPassed",
+    "NumOutcomeBlocked",
+    "NumOutcomeDryRun",
+    "NumOutcomeExecuted",
+    "NumOutcomeGateFail",
+    "NumOutcomeGatePass",
+    "NumOutcomeMutations",
+    "NumOutcomePassed",
+    "NumOutcomeRows",
+    "NumQuorumBaselineCryptoMedianUs",
+    "NumQuorumBaselineFullMedianUs",
+    "NumQuorumBaselineLedgerMedianUs",
+    "NumQuorumBaselineRoleMedianUs",
+    "NumQuorumCells",
+    "NumQuorumCtmcClosedFormMaxError",
+    "NumQuorumCtmcClosedFormThreshold",
+    "NumQuorumCtmcExpectedTimeS",
+    "NumQuorumCtmcExpiredProb",
+    "NumQuorumCtmcInsufficientProb",
+    "NumQuorumCtmcMcMaxError",
+    "NumQuorumCtmcMcMaxZ",
+    "NumQuorumCtmcMcTolerance",
+    "NumQuorumCtmcMcTrials",
+    "NumQuorumCtmcSensitivityScenarios",
+    "NumQuorumCtmcStates",
+    "NumQuorumCtmcTransientStates",
+    "NumQuorumCtmcValidProb",
+    "NumQuorumCtmcVariants",
+    "NumQuorumReps",
+    "NumQuorumWarmup",
+    "NumQuorumWorstFullMedianUs",
+    "NumQuorumWorstLedgerMedianUs",
+    "NumRollbackCtmcLimitingAttention",
+    "NumRollbackCtmcLimitingVerified",
+    "NumRollbackCtmcMcMaxError",
+    "NumRollbackCtmcMcMaxZ",
+    "NumRollbackCtmcMcTolerance",
+    "NumRollbackCtmcMcTrials",
+    "NumRollbackCtmcSensitivityScenarios",
+    "NumRollbackCtmcStates",
+    "NumRollbackCtmcStationaryResidual",
+    "NumTamperCases",
+    "NumTamperControls",
+    "NumTamperDetected",
+    "NumTamperExpectedDetected",
+    "NumTamperLimitations",
+    "NumTamperPassed",
+    "NumTamperRows",
+    "NumTestCollected",
+    "NumTestDurationSeconds",
+    "NumTestErrors",
+    "NumTestFailed",
+    "NumTestFiles",
+    "NumTestPassed",
+    "NumTestSkipped",
+    "NumTraceObjectives",
+    "NumTraceReferencedTests",
+    "NumTraceReplayFaultSignatures",
+    "NumTraceReplayFaultStartStates",
+    "NumTraceReplayGuardTraces",
+    "NumTraceReplayIncludedTraces",
+    "NumTraceReplayObservedLabels",
+    "NumTraceReplayObservedTraces",
+    "NumTraceReplayOutcomeTraces",
+    "NumTraceReplayTerminalChecked",
+    "NumTraceReplayTerminalMatched",
+    "NumTraceReplayTrials",
+    "NumTraceReplayTrialsIncluded",
+    "NumTraceResolvedUniqueNodeIds",
+    "NumTraceUniqueNodeIds"
+  ],
+  "outputs": {
+    "numbers.tex": {
+      "bytes": 6515,
+      "sha256": "d690f7d5ee3d267b82a35333e02816aa88cfb4be6a6bd216d87c28e62893f7c7"
+    },
+    "tables_empirical.tex": {
+      "bytes": 34959,
+      "sha256": "7233daeb726e7f7ae7a898dc8c5ac685edf598011b53c3c74e42a53a92468d19"
+    }
+  },
+  "schema_version": "1.0",
+  "sources": {
+    "artifacts/paper/ctmc_params.json": {
+      "bytes": 8417,
+      "sha256": "5752f2c5910c6b47331a7dc8caf9dfd277403ce742ca4fe92ef4ceb7a3ba4be4"
+    },
+    "artifacts/paper/ctmc_quorum.json": {
+      "bytes": 20385,
+      "sha256": "c2ec6f8ab2ed94a1ddbdd5ee99f364ad1235c5db72a0005e893c98c08e6598b5"
+    },
+    "artifacts/paper/ctmc_rollback.json": {
+      "bytes": 20924,
+      "sha256": "d11bc16f662743f27d5fbea478b81de1cedd2acbc34501074d3602db64dcb936"
+    },
+    "artifacts/paper/env_manifest.json": {
+      "bytes": 15388,
+      "sha256": "1d570c7b400289dc2519b3d0f62fe71d37b960c2eb703060868d32587c39d392"
+    },
+    "artifacts/paper/fault_injection.json": {
+      "bytes": 14550,
+      "sha256": "0d6c99dd0e851f9c26dd43547bfb7ec737304c8c0f338a8425bca88d7e119127"
+    },
+    "artifacts/paper/guard_kill_matrix.json": {
+      "bytes": 29190,
+      "sha256": "e2370a0eb68bba0588510456c63e0dc776bd04a680f98bed410afb5c93c8da3c"
+    },
+    "artifacts/paper/model_checking.json": {
+      "bytes": 11532,
+      "sha256": "088cff37e8f51b56fd93121beda4b0aa02e35d00efb018ad95211e8e5bf1172f"
+    },
+    "artifacts/paper/outcome_matrix.json": {
+      "bytes": 58494,
+      "sha256": "c57ab27ff90df902419182dc2e595fdb0c6dd28d452943b1a9dc18485bf780a0"
+    },
+    "artifacts/paper/pytest_junit.xml": {
+      "bytes": 44214,
+      "sha256": "c4041c07891b97c686cd731ae10a2e4b3d27914dfd4c042f0d39c92e0eaed6d8"
+    },
+    "artifacts/paper/quorum_bench.json": {
+      "bytes": 27145,
+      "sha256": "c40de5c096cac5d3f7835dac99e6981e9c46fd658734852c48ce0ce90d070a39"
+    },
+    "artifacts/paper/tamper_matrix.json": {
+      "bytes": 11429,
+      "sha256": "c88b5c19717245f94449ff7512b114b5283ac29d84b0b787f5f9941683fb11cc"
+    },
+    "artifacts/paper/trace_replay.json": {
+      "bytes": 126147,
+      "sha256": "27efacc58a863bce6cc356f5df0d0864a3593a748f6f76d85b05abb3786d640f"
+    },
+    "artifacts/paper/traceability.json": {
+      "bytes": 12211,
+      "sha256": "58f804095c5ae58e3013c39ae26789a3c6023915e5ddc0723016a98d977a6772"
+    },
+    "evaluation/results/summary.json": {
+      "bytes": 2737,
+      "sha256": "f9090d55397c0d6e372c44f7a7dc069b4a206bc6689f06d053d2f22ad137d2d0"
+    }
+  },
+  "table_count": 15,
+  "tables": [
+    {
+      "id": "T1",
+      "label": "tab:t1-env-manifest",
+      "rows": 11
+    },
+    {
+      "id": "T2",
+      "label": "tab:t2-pytest-inventory",
+      "rows": 39
+    },
+    {
+      "id": "T3",
+      "label": "tab:t3-control-traceability",
+      "rows": 11
+    },
+    {
+      "id": "T4",
+      "label": "tab:t4-guard-kill-matrix",
+      "rows": 12
+    },
+    {
+      "id": "T5",
+      "label": "tab:t5-outcome-matrix",
+      "rows": 24
+    },
+    {
+      "id": "T6",
+      "label": "tab:t6-detection-eval",
+      "rows": 18
+    },
+    {
+      "id": "T7",
+      "label": "tab:t7-guardrails",
+      "rows": 7
+    },
+    {
+      "id": "T8",
+      "label": "tab:t8-tamper-matrix",
+      "rows": 34
+    },
+    {
+      "id": "T9",
+      "label": "tab:t9-quorum-benchmark",
+      "rows": 20
+    },
+    {
+      "id": "T10",
+      "label": "tab:t10-ctmc-parameters",
+      "rows": 25
+    },
+    {
+      "id": "T11",
+      "label": "tab:t11-quorum-ctmc",
+      "rows": 5
+    },
+    {
+      "id": "T12",
+      "label": "tab:t12-rollback-ctmc",
+      "rows": 7
+    },
+    {
+      "id": "T13",
+      "label": "tab:t13-fault-injection",
+      "rows": 8
+    },
+    {
+      "id": "T14",
+      "label": "tab:t14-ctmc-validation-sensitivity",
+      "rows": 17
+    },
+    {
+      "id": "T15",
+      "label": "tab:t15-formal-verification",
+      "rows": 30
+    }
+  ]
+}

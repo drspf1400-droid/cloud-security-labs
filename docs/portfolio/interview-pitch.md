@@ -12,4 +12,4 @@ For safety, remediation is disabled by default. The current SSH remediation can 
 
 The end-to-end demo safely changes PermitRootLogin from yes to no in an isolated fixture, verifies the remediation, records evidence, and passes the lab security gate.
 
-The current release candidate has 333 passing tests and CI validation through Docker Build Check, Security Checker Test, and Security Assurance Gate.
+The v1.2.1 release has 373 passing tests on Linux CI and validation through Docker Build Check, Security Checker Test, and Security Assurance Gate.

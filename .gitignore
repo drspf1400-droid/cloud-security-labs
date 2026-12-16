@@ -19,3 +19,13 @@ project.tar.gz
 
 eval/out/
 report/mvp/
+evaluation/results/tmp/
+
+# Reproducible paper experiment outputs
+artifacts/*
+!artifacts/paper/
+artifacts/paper/*
+!artifacts/paper/latex/
+artifacts/paper/latex/*
+!artifacts/paper/latex/*.tex
+!artifacts/paper/latex/tables_manifest.json

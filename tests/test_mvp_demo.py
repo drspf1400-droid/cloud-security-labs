@@ -1,5 +1,8 @@
 import subprocess
+import sys
 from pathlib import Path
+
+import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,6 +14,13 @@ SCRIPT = (
 )
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason=(
+        "The MVP demo is a Bash script and requires a POSIX shell; "
+        "it runs in full on Linux CI."
+    ),
+)
 def test_security_assurance_mvp_demo(tmp_path):
     workdir = tmp_path / "mvp-demo"
 

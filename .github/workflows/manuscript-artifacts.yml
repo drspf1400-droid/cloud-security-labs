@@ -1,0 +1,177 @@
+name: Manuscript Artifacts
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      fast:
+        description: "Reduce benchmark repetitions (SECASSURANCE_FAST=1)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  SECASSURANCE_FAST: ${{ inputs.fast && '1' || '0' }}
+  PYTHONHASHSEED: "0"
+
+jobs:
+  manuscript-artifacts:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-experiments.txt
+
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-experiments.txt
+
+      - name: Preserve committed LaTeX numbers
+        run: |
+          cp artifacts/paper/latex/numbers.tex /tmp/numbers.committed.tex
+
+      - name: Run test suite with JUnit report
+        run: |
+          python -m pytest -q --junitxml=artifacts/paper/pytest_junit.xml
+
+      - name: Run evaluation harness
+        run: |
+          python -m evaluation.run_all
+
+      - name: Run paper experiment harnesses
+        run: |
+          python -m experiments.run_all
+
+      - name: Build LaTeX tables
+        run: |
+          python scripts/build_paper_tables.py
+
+      - name: Verify environment-independent LaTeX macros
+        if: env.SECASSURANCE_FAST != '1'
+        run: |
+          python - <<'PY'
+          import difflib
+          import re
+          import sys
+          from pathlib import Path
+
+          committed = Path("/tmp/numbers.committed.tex").read_text(
+              encoding="utf-8"
+          )
+          generated = Path(
+              "artifacts/paper/latex/numbers.tex"
+          ).read_text(encoding="utf-8")
+
+          # These macros are intentionally platform- or host-dependent:
+          # run provenance, pytest duration/skips, and wall-clock latency.
+          variable_names = {
+              "NumTestPassed",
+              "NumTestSkipped",
+              "NumTestDurationSeconds",
+          }
+
+          def normalize(text):
+              lines = []
+              for line in text.splitlines():
+                  match = re.match(
+                      r"\\newcommand\{\\([^}]+)\}",
+                      line,
+                  )
+                  name = match.group(1) if match else ""
+                  if (
+                      name.startswith("Env")
+                      or name.startswith("NumEnv")
+                      or name in variable_names
+                      or "MedianUs" in name
+                  ):
+                      lines.append(
+                          f"\\newcommand{{\\{name}}}"
+                          "{<platform-variant>}"
+                      )
+                  else:
+                      lines.append(line)
+              return "\n".join(lines)
+
+          expected = normalize(committed)
+          actual = normalize(generated)
+
+          if expected != actual:
+              diff = difflib.unified_diff(
+                  expected.splitlines(),
+                  actual.splitlines(),
+                  fromfile="committed/numbers.tex",
+                  tofile="linux/numbers.tex",
+                  lineterm="",
+              )
+              print("\n".join(diff))
+              sys.exit(
+                  "LaTeX numbers differ beyond documented "
+                  "platform-dependent macros."
+              )
+
+          print(
+              "LaTeX numbers match the committed artifact for all "
+              "environment-independent macros."
+          )
+          PY
+
+      - name: Summarize Linux test inventory
+        if: always()
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          junit = Path("artifacts/paper/pytest_junit.xml")
+          if not junit.exists():
+              print("JUnit report not found")
+              raise SystemExit(0)
+
+          totals = {
+              "tests": 0,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0,
+          }
+          for testcase in ET.parse(junit).getroot().iter("testcase"):
+              totals["tests"] += 1
+              if testcase.find("failure") is not None:
+                  totals["failures"] += 1
+              if testcase.find("error") is not None:
+                  totals["errors"] += 1
+              if testcase.find("skipped") is not None:
+                  totals["skipped"] += 1
+
+          print(
+              "Linux pytest inventory: "
+              f"{totals['tests']} tests, "
+              f"{totals['tests'] - totals['failures'] - totals['errors'] - totals['skipped']} passed, "
+              f"{totals['failures']} failed, "
+              f"{totals['errors']} errors, "
+              f"{totals['skipped']} skipped"
+          )
+          PY
+
+      - name: Upload paper artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper-artifacts-py${{ matrix.python-version }}
+          path: artifacts/
+          if-no-files-found: error

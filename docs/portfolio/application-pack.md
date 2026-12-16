@@ -27,8 +27,8 @@ GitHub: https://github.com/drspf1400-droid/cloud-security-labs
 - Implemented signed policy manifests, trusted signer and approver registries, and integrity controls.
 - Generated machine-readable JSON and human-readable HTML Security Assurance reports.
 - Integrated fail-closed security gates with GitHub Actions and Docker-based validation.
-- Published v1.2.0-rc1 with a reproducible end-to-end demo.
-- Maintained a validated baseline of 333 passing automated tests.
+- Prepared the v1.2.1 release with a reproducible end-to-end demo.
+- Maintained a validated baseline of 373 passing automated tests on Linux CI.
 
 ## Technical Skills Demonstrated
 

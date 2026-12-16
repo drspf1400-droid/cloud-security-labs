@@ -64,7 +64,8 @@ The repository test suite runs with:
 python -m pytest
 ```
 
-351 tests are collected. The shell-based end-to-end demo
-(`tests/test_mvp_demo.py`) executes a Bash script directly; it runs in
-the Linux CI environment and cannot execute on Windows, where that one
-test fails with an OS error while the remaining 350 pass.
+373 tests are collected. Linux CI runs all 373. Windows reaches a baseline
+of 371 passed + 2 platform skips: the shell-based end-to-end demo
+(`tests/test_mvp_demo.py`) cannot execute without a POSIX shell, and the
+POSIX file-mode test in `tests/test_remediation.py` is skipped because
+Windows does not expose Unix permission bits.

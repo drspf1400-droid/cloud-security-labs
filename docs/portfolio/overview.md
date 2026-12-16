@@ -52,11 +52,11 @@ The end-to-end demo changes PermitRootLogin from yes to no inside an isolated SS
 
 ## Validation
 
-- 333 tests passing
+- 373 tests passing on Linux CI
 - Docker Build Check passing
 - Security Checker Test passing
 - Security Assurance Gate passing
-- v1.2.0-rc1 published as a GitHub pre-release
+- v1.2.1 release prepared
 
 ## Professional Relevance
 

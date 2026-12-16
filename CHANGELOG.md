@@ -9,6 +9,39 @@ All notable changes to this project are documented here.
 - `CITATION.cff` (CFF 1.2.0) with author ORCID iD
 - Zenodo archiving and DOI: `10.5281/zenodo.25272054` (concept DOI: `10.5281/zenodo.25272053`)
 - DOI badge and citation section in `README.md`
+- Reproducible paper experiment package (`experiments/`) covering guard-kill,
+  outcome, tamper, fault-injection, quorum, CTMC, trace-replay, and
+  traceability analyses
+- `formal/FailClosedRemediation.tla` and `.cfg` with an exhaustive Python BFS
+  checker: 13 phases, 19 action labels, 48 initial states, 4,648 distinct
+  states, 8,868 transitions, and 7/7 invariants
+- Pure-Python CTMC quorum and rollback solvers with closed-form and seeded
+  Monte Carlo validation (default seed `20261216`)
+- LaTeX table and macro generator with 15 tables and 149 macros
+- Linux `Manuscript Artifacts` workflow matrix for Python 3.12 and 3.13,
+  pinned dependencies, artifact upload, and hard experiment-failure gates
+- Tracked manuscript LaTeX text outputs under `artifacts/paper/latex/`
+- Draft v1.2.1 release notes for the Zenodo record
+
+### Changed
+- SSH remediation now writes atomically: a pre-commit failure leaves the
+  target byte-identical, and successful replacement preserves the original
+  file mode
+- Post-write verification failures restore the exact pre-remediation bytes;
+  an unverifiable restoration records a critical `rollback_failed` state
+- Failure containment (formal invariant S4) is enforced unconditionally for
+  pre-commit, verification, and rollback paths
+- Approval role assignment uses augmenting-path matching so distinct role
+  holders are resolved deterministically
+- Test baseline is 373 tests on Linux CI (371 passed + 2 platform skips on
+  Windows)
+- Documentation, portfolio claims, citation metadata, and test counts are
+  aligned with v1.2.1
+
+### Fixed
+- Windows/POSIX test portability: the Bash demo and POSIX file-mode test are
+  now explicit platform skips instead of failures
+- Stale pre-v1.2.1 test counts and release claims in current documentation
 
 ## [1.2.0-rc1] - 2026-10-05
 

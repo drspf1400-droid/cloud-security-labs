@@ -10,7 +10,7 @@ policy-aware, human-controlled remediation decisions using advisory AI,
 verification, rollback, execution evidence, and CI security gates.
 
 **Stable release:** `v1.2.1`  
-**Validation:** `347 automated tests passing`
+**Validation:** `373 automated tests (373 passed on Linux CI; 371 passed + 2 platform skips on Windows)`
 
 ## Why This Project Matters
 
@@ -103,12 +103,12 @@ It demonstrates:
 
 ## Current Release
 
-**Cloud Security Assurance MVP v1.2.0**
+**Cloud Security Assurance MVP v1.2.1**
 
 Current validation baseline:
 
 ```text
-347 passed, 7 warnings
+373 collected: 373 passed on Linux CI; 371 passed + 2 platform skips on Windows
 ```
 
 Remediation remains disabled by default and production execution is intentionally
@@ -186,8 +186,33 @@ python3 -m pytest -q
 Current baseline:
 
 ```text
-347 passed, 7 warnings
+373 collected: 373 passed on Linux CI; 371 passed + 2 platform skips on Windows
 ```
+
+## Reproducible Research Artifact
+
+The manuscript artifacts are regenerated in this order from a clean checkout:
+
+```bash
+python -m pytest -q --junitxml=artifacts/paper/pytest_junit.xml
+python -m evaluation.run_all
+python -m experiments.run_all
+python scripts/build_paper_tables.py
+```
+
+Pinned experiment dependencies are listed in `requirements-experiments.txt`.
+The formal TLA+ specification is `formal/FailClosedRemediation.tla`; an
+exhaustive Python checker in `experiments/formal_model.py` is the primary
+oracle because TLC is optional. The Linux CI workflow
+`.github/workflows/manuscript-artifacts.yml` runs the sequence on Python 3.12
+and 3.13 and uploads the generated artifacts.
+
+Generated LaTeX text outputs are tracked under `artifacts/paper/latex/`; large
+JSON and XML artifacts remain gitignored. `numbers.tex` embeds run-environment
+provenance plus pytest duration/skip and wall-clock latency macros, so its
+Linux CI rendering intentionally differs from the committed Windows rendering
+in those fields only. CI verifies that every environment-independent result
+macro is identical.
 
 ## Run the MVP Directly
 
@@ -305,6 +330,7 @@ behavior for unsafe assessments.
 See:
 
 - `docs/security-assurance-mvp.md`
+- `docs/release-notes-v1.2.1.md`
 - `SECURITY.md`
 
 ## License

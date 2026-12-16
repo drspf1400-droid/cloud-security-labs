@@ -21,6 +21,121 @@ class ApprovalQuorumError(ValueError):
     pass
 
 
+def resolve_role_holders(
+    required_roles,
+    accepted_approvals,
+    *,
+    require_distinct_role_holders=False,
+):
+    """
+    Resolve required roles to accepted approvers.
+
+    When distinct role holders are required, the assignment uses
+    augmenting-path matching so one approver can cover at most one
+    required role. Returns:
+    (role_assignments, distinct_role_unassigned_roles,
+     distinct_role_holders_satisfied)
+    """
+    role_candidates = {}
+
+    for role in required_roles:
+        role_candidates[role] = [
+            (
+                item.get("approved_by")
+                or item.get("approver_id")
+            )
+            for item in accepted_approvals
+            if role in item.get(
+                "approver_roles",
+                [],
+            )
+        ]
+
+    role_assignments = {}
+    distinct_role_unassigned_roles = []
+
+    if require_distinct_role_holders:
+        approver_to_role = {}
+
+        def assign_role(
+            role,
+            visited,
+        ):
+            for approver_id in (
+                role_candidates[role]
+            ):
+                if approver_id in visited:
+                    continue
+
+                visited.add(
+                    approver_id
+                )
+
+                previous_role = (
+                    approver_to_role.get(
+                        approver_id
+                    )
+                )
+
+                if (
+                    previous_role is None
+                    or assign_role(
+                        previous_role,
+                        visited,
+                    )
+                ):
+                    approver_to_role[
+                        approver_id
+                    ] = role
+
+                    return True
+
+            return False
+
+        for role in required_roles:
+            assign_role(
+                role,
+                set(),
+            )
+
+        role_assignments = {
+            role: approver_id
+            for (
+                approver_id,
+                role,
+            ) in approver_to_role.items()
+        }
+
+        distinct_role_unassigned_roles = [
+            role
+            for role in required_roles
+            if role not in role_assignments
+        ]
+
+    else:
+        for role in required_roles:
+            candidates = (
+                role_candidates[role]
+            )
+
+            if candidates:
+                role_assignments[
+                    role
+                ] = candidates[0]
+
+    distinct_role_holders_satisfied = (
+        not distinct_role_unassigned_roles
+        if require_distinct_role_holders
+        else True
+    )
+
+    return (
+        role_assignments,
+        distinct_role_unassigned_roles,
+        distinct_role_holders_satisfied,
+    )
+
+
 def verify_rotation_approval_quorum(
     plan,
     approvals,
@@ -386,97 +501,16 @@ def verify_rotation_approval_quorum(
 
     roles_met = not missing_roles
 
-    role_candidates = {}
-
-    for role in required_roles:
-        role_candidates[role] = [
-            (
-                item.get("approved_by")
-                or item.get("approver_id")
-            )
-            for item in accepted
-            if role in item.get(
-                "approver_roles",
-                [],
-            )
-        ]
-
-    role_assignments = {}
-    distinct_role_unassigned_roles = []
-
-    if require_distinct_role_holders:
-        approver_to_role = {}
-
-        def assign_role(
-            role,
-            visited,
-        ):
-            for approver_id in (
-                role_candidates[role]
-            ):
-                if approver_id in visited:
-                    continue
-
-                visited.add(
-                    approver_id
-                )
-
-                previous_role = (
-                    approver_to_role.get(
-                        approver_id
-                    )
-                )
-
-                if (
-                    previous_role is None
-                    or assign_role(
-                        previous_role,
-                        visited,
-                    )
-                ):
-                    approver_to_role[
-                        approver_id
-                    ] = role
-
-                    return True
-
-            return False
-
-        for role in required_roles:
-            assign_role(
-                role,
-                set(),
-            )
-
-        role_assignments = {
-            role: approver_id
-            for (
-                approver_id,
-                role,
-            ) in approver_to_role.items()
-        }
-
-        distinct_role_unassigned_roles = [
-            role
-            for role in required_roles
-            if role not in role_assignments
-        ]
-
-    else:
-        for role in required_roles:
-            candidates = (
-                role_candidates[role]
-            )
-
-            if candidates:
-                role_assignments[
-                    role
-                ] = candidates[0]
-
-    distinct_role_holders_satisfied = (
-        not distinct_role_unassigned_roles
-        if require_distinct_role_holders
-        else True
+    (
+        role_assignments,
+        distinct_role_unassigned_roles,
+        distinct_role_holders_satisfied,
+    ) = resolve_role_holders(
+        required_roles,
+        accepted,
+        require_distinct_role_holders=(
+            require_distinct_role_holders
+        ),
     )
 
     quorum_met = (

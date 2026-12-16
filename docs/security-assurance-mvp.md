@@ -54,6 +54,12 @@ The finding becomes `remediated`, execution evidence
 receives a SHA-256 integrity hash, and the security gate
 produces a machine-readable decision.
 
+## Validation
+
+The test suite collects 373 tests. Linux CI runs all 373; Windows records
+371 passed plus 2 platform skips (the Bash demo and the POSIX file-mode
+test).
+
 ## Design Principle
 
 This project does not implement zero-touch remediation.

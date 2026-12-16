@@ -1,0 +1,6 @@
+# Pinned dependencies for the reproducible manuscript artifact.
+# Covers the third-party packages imported by the test suite,
+# evaluation harnesses, experiment harnesses, and table generator.
+pytest==9.2.0
+cryptography==50.0.2
+jsonschema==4.26.0

@@ -475,3 +475,192 @@ def test_engine_signed_evidence_is_attached_to_assessment():
 
     assert attached == result["evidence_manifest"]
     assert "provenance" in attached
+
+
+def test_engine_marks_failed_when_atomic_apply_raises(
+    tmp_path,
+    monkeypatch,
+):
+    import modules.remediation as remediation_module
+
+    source = Path(
+        "tests/fixtures/sshd_config.insecure"
+    )
+
+    target = tmp_path / "sshd_config"
+    target.write_text(source.read_text())
+    original_bytes = target.read_bytes()
+
+    assessment = make_assessment(
+        approved_ssh_finding(),
+        environment="lab",
+    )
+
+    def boom(*args, **kwargs):
+        raise OSError(
+            "simulated atomic replace failure"
+        )
+
+    monkeypatch.setattr(
+        remediation_module.os,
+        "replace",
+        boom,
+    )
+
+    result = engine.execute_assessment_plan(
+        assessment,
+        actor="tester",
+        execution_context={
+            "SSH-002": {
+                "config_path": target,
+            }
+        },
+    )
+
+    assert result["summary"] == {
+        "executed": 0,
+        "dry_run": 0,
+        "blocked": 0,
+        "failed": 1,
+    }
+
+    assert result["results"][0]["status"] == "failed"
+    assert (
+        "failed without modifying target"
+        in result["results"][0]["reason"]
+    )
+
+    # The target must be byte-identical to its pre-apply state.
+    assert target.read_bytes() == original_bytes
+
+    finding = result["assessment"]["findings"][0]
+
+    assert finding["status"] == "approved"
+    assert finding["remediation"]["applied"] is False
+
+    actions = [
+        entry.get("action")
+        for entry in finding.get("audit_trail", [])
+    ]
+
+    assert "remediation_apply_failed" in actions
+    assert "remediation_applied" not in actions
+
+    evidence_item = (
+        result["evidence_manifest"]["evidence"][0]
+    )
+
+    assert evidence_item["execution_status"] == "failed"
+    assert evidence_item["remediation_applied"] is False
+    assert evidence_item["rollback_performed"] is False
+
+
+def test_engine_records_critical_rollback_failure_in_evidence(
+    tmp_path,
+    monkeypatch,
+):
+    import modules.remediation as remediation_module
+
+    source = Path(
+        "tests/fixtures/sshd_config.insecure"
+    )
+
+    target = tmp_path / "sshd_config"
+    target.write_text(source.read_text())
+    original_bytes = target.read_bytes()
+
+    assessment = make_assessment(
+        approved_ssh_finding(),
+        environment="lab",
+    )
+
+    monkeypatch.setattr(
+        remediation_module,
+        "verify_ssh_root_login_disabled",
+        lambda config_path: False,
+    )
+
+    real_atomic_write = (
+        remediation_module._atomic_write_bytes
+    )
+    calls = {"count": 0}
+
+    def failing_second_write(path, data):
+        calls["count"] += 1
+
+        if calls["count"] == 2:
+            raise OSError(
+                "simulated rollback I/O failure"
+            )
+
+        return real_atomic_write(path, data)
+
+    monkeypatch.setattr(
+        remediation_module,
+        "_atomic_write_bytes",
+        failing_second_write,
+    )
+
+    result = engine.execute_assessment_plan(
+        assessment,
+        actor="tester",
+        execution_context={
+            "SSH-002": {
+                "config_path": target,
+            }
+        },
+    )
+
+    assert calls["count"] == 2
+
+    assert result["summary"] == {
+        "executed": 0,
+        "dry_run": 0,
+        "blocked": 0,
+        "failed": 1,
+    }
+
+    assert result["results"][0]["status"] == "failed"
+    assert "CRITICAL" in result["results"][0]["reason"]
+
+    # The unrecovered mutation is still visible in the target.
+    mutated = target.read_bytes()
+
+    assert mutated != original_bytes
+    assert b"PermitRootLogin no" in mutated
+
+    finding = result["assessment"]["findings"][0]
+
+    assert finding["status"] == "approved"
+
+    remed = finding["remediation"]
+
+    assert remed["applied"] is True
+    assert remed["rollback_performed"] is True
+    assert remed["rollback_verified"] is False
+    assert remed["rollback_failed"] is True
+
+    actions = [
+        entry.get("action")
+        for entry in finding.get("audit_trail", [])
+    ]
+
+    assert actions[-3:] == [
+        "verification_failed",
+        "rollback_started",
+        "rollback_failed",
+    ]
+    assert "rollback_completed" not in actions
+
+    evidence_item = (
+        result["evidence_manifest"]["evidence"][0]
+    )
+
+    assert evidence_item["execution_status"] == "failed"
+    assert evidence_item["remediation_applied"] is True
+    assert evidence_item["verification_failed"] is True
+    assert evidence_item["rollback_performed"] is True
+    assert evidence_item["rollback_verified"] is False
+    assert "rollback_failed" in (
+        evidence_item["finding_audit_events"]
+    )
