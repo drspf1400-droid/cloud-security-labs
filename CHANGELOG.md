@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## [1.2.1] - 2026-12-16
+
+### Added
+- MIT `LICENSE` (Copyright (c) 2026 Sanaz Pashmforoush)
+- `CITATION.cff` (CFF 1.2.0) with author ORCID iD
+- Zenodo archiving and DOI: `10.5281/zenodo.25272054` (concept DOI: `10.5281/zenodo.25272053`)
+- DOI badge and citation section in `README.md`
+
 ## [1.2.0-rc1] - 2026-10-05
 
 ### Added

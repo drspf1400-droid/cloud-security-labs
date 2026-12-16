@@ -1,6 +1,7 @@
 [![Docker Build Check](https://github.com/drspf1400-droid/cloud-security-labs/actions/workflows/docker-build.yml/badge.svg)](https://github.com/drspf1400-droid/cloud-security-labs/actions/workflows/docker-build.yml)
 [![Security Checker Test](https://github.com/drspf1400-droid/cloud-security-labs/actions/workflows/security-test.yml/badge.svg)](https://github.com/drspf1400-droid/cloud-security-labs/actions/workflows/security-test.yml)
 [![Security Assurance Gate](https://github.com/drspf1400-droid/cloud-security-labs/actions/workflows/security-gate.yml/badge.svg)](https://github.com/drspf1400-droid/cloud-security-labs/actions/workflows/security-gate.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25272054.svg)](https://doi.org/10.5281/zenodo.25272054)
 
 # Cloud Security Assurance — Human-Controlled AI Security Automation
 
@@ -8,7 +9,7 @@ A security engineering MVP that transforms structured security findings into
 policy-aware, human-controlled remediation decisions using advisory AI,
 verification, rollback, execution evidence, and CI security gates.
 
-**Stable release:** `v1.2.0`  
+**Stable release:** `v1.2.1`  
 **Validation:** `347 automated tests passing`
 
 ## Why This Project Matters
@@ -305,6 +306,31 @@ See:
 
 - `docs/security-assurance-mvp.md`
 - `SECURITY.md`
+
+## License
+
+This project is released under the MIT License. See [`LICENSE`](LICENSE).
+
+## Citation
+
+If you use this software, please cite it using the metadata in
+[`CITATION.cff`](CITATION.cff) or the archived Zenodo record:
+
+- **Version DOI (v1.2.1):** [10.5281/zenodo.25272054](https://doi.org/10.5281/zenodo.25272054)
+- **Concept DOI (all versions):** [10.5281/zenodo.25272053](https://doi.org/10.5281/zenodo.25272053)
+
+```bibtex
+@software{pashmforoush_cloud_security_labs_2026,
+  author    = {Pashmforoush, Sanaz},
+  title     = {Cloud Security Labs: Human-Controlled AI Security Assurance},
+  version   = {v1.2.1},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25272054},
+  url       = {https://doi.org/10.5281/zenodo.25272054},
+  orcid     = {https://orcid.org/0009-0004-1209-1277}
+}
+```
 
 ## Scope
 
