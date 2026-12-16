@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Cloud Security Labs: Human-Controlled AI Security Assurance"
+abstract: >-
+  A security engineering framework and MVP that transforms structured security
+  findings into policy-aware, human-controlled remediation decisions using
+  advisory AI, verification, rollback, execution evidence, and CI security gates.
+authors:
+  - family-names: Pashmforoush
+    given-names: Sanaz
+    email: sanazp1400@iau.ac.ir
+repository-code: "https://github.com/drspf1400-droid/cloud-security-labs"
+url: "https://github.com/drspf1400-droid/cloud-security-labs"
+license: MIT
+version: 1.2.1
+date-released: 2026-12-16
+keywords:
+  - cloud security
+  - security assurance
+  - policy-as-code
+  - human-in-the-loop
+  - AI security
+  - remediation
+  - verification
+  - audit evidence
