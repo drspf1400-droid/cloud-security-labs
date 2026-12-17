@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [1.2.1] - 2026-12-16
+## [1.2.2] - 2026-12-17
 
 ### Added
 - MIT `LICENSE` (Copyright (c) 2026 Sanaz Pashmforoush)
@@ -17,11 +17,14 @@ All notable changes to this project are documented here.
   states, 8,868 transitions, and 7/7 invariants
 - Pure-Python CTMC quorum and rollback solvers with closed-form and seeded
   Monte Carlo validation (default seed `20261216`)
-- LaTeX table and macro generator with 15 tables and 149 macros
+- LaTeX table and macro generator with 15 tables and 150 macros
+- Split deterministic macros into hash-pinned `numbers_frozen.tex` and
+  environment-dependent macros into `numbers_env.tex`; CI verifies the frozen
+  SHA-256 on Python 3.12 and 3.13
 - Linux `Manuscript Artifacts` workflow matrix for Python 3.12 and 3.13,
   pinned dependencies, artifact upload, and hard experiment-failure gates
 - Tracked manuscript LaTeX text outputs under `artifacts/paper/latex/`
-- Draft v1.2.1 release notes for the Zenodo record
+- Draft v1.2.2 release notes for the Zenodo record
 
 ### Changed
 - SSH remediation now writes atomically: a pre-commit failure leaves the
@@ -36,12 +39,24 @@ All notable changes to this project are documented here.
 - Test baseline is 373 tests on Linux CI (371 passed + 2 platform skips on
   Windows)
 - Documentation, portfolio claims, citation metadata, and test counts are
-  aligned with v1.2.1
+  aligned with v1.2.2
+- Concept DOI `10.5281/zenodo.25272053` is the canonical in-repo identifier;
+  v1.2.1 is recorded as metadata-only and not citable as the research artifact
 
 ### Fixed
 - Windows/POSIX test portability: the Bash demo and POSIX file-mode test are
   now explicit platform skips instead of failures
 - Stale pre-v1.2.1 test counts and release claims in current documentation
+
+## [1.2.1] - 2026-12-16
+
+Metadata-only release superseded by v1.2.2; do not cite as the research
+artifact.
+
+### Added
+- MIT `LICENSE` (Copyright (c) 2026 Sanaz Pashmforoush)
+- `CITATION.cff` (CFF 1.2.0) with author ORCID iD
+- DOI badge and citation section in `README.md`
 
 ## [1.2.0-rc1] - 2026-10-05
 

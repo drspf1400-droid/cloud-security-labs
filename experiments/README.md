@@ -55,12 +55,17 @@ identifier field.
 
 ## Notes
 
-- `artifacts/` is gitignored except `numbers.tex`, `tables_*.tex`, and
+- `artifacts/` is gitignored except `numbers.tex`, `numbers_frozen.tex`,
+  `numbers_frozen.sha256`, `numbers_env.tex`, `tables_*.tex`, and
   `tables_manifest.json` under `artifacts/paper/latex/`; regenerate rather
   than commit generated JSON/XML.
-- `numbers.tex` embeds `\Env...` provenance and host/pytest-dependent
-  duration, skip, and wall-clock latency macros. The committed copy is the
-  Windows rendering; Linux CI checks that every other macro is identical.
+- `numbers.tex` is a thin wrapper that inputs `numbers_frozen.tex` and
+  `numbers_env.tex`. Frozen macros hold deterministic counts, outcomes,
+  invariants, matrices, and seeded CTMC probabilities; their SHA-256 is pinned
+  in `numbers_frozen.sha256` and verified by CI on Python 3.12 and 3.13.
+  Environment macros hold commit, Python, OS, CPU/RAM, latency, pytest
+  duration/skip, and similar host-dependent values. The committed frozen files
+  come from the Linux CI run.
 - Wall-clock values in `quorum_bench.json` are hardware- and load-dependent;
   all structural parameters and seeded fault-injection variants are
   deterministic for a fixed seed.

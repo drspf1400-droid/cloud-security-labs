@@ -1,3 +1,8 @@
+# Normalize text files to LF; shell scripts stay LF, Windows batch stays CRLF.
+* text=auto eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+
 # Keep tracked manuscript outputs byte-stable across checkouts.
 artifacts/paper/latex/*.tex text eol=lf
 artifacts/paper/latex/*.json text eol=lf

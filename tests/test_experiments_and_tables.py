@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -346,14 +347,41 @@ def test_build_paper_tables_smoke(
     numbers_tex = (
         output_dir / "numbers.tex"
     ).read_text(encoding="utf-8")
-    tables_tex = (
-        output_dir / "tables_empirical.tex"
-    ).read_text(encoding="utf-8")
+    frozen_path = output_dir / "numbers_frozen.tex"
+    env_path = output_dir / "numbers_env.tex"
+    frozen_tex = frozen_path.read_text(encoding="utf-8")
+    env_tex = env_path.read_text(encoding="utf-8")
+    frozen_sha = (
+        output_dir / "numbers_frozen.sha256"
+    ).read_text(encoding="utf-8").split()[0]
+    all_numbers_tex = numbers_tex + frozen_tex + env_tex
     tables_manifest = json.loads(
         (
             output_dir / "tables_manifest.json"
         ).read_text(encoding="utf-8")
     )
+
+    assert "\\input{numbers_frozen.tex}" in numbers_tex
+    assert "\\input{numbers_env.tex}" in numbers_tex
+    assert hashlib.sha256(
+        frozen_path.read_bytes()
+    ).hexdigest() == frozen_sha
+    assert tables_manifest["frozen_sha256"] == frozen_sha
+    assert tables_manifest["macro_counts"]["frozen"] == len(
+        tables_manifest["frozen_macros"]
+    )
+    assert tables_manifest["macro_counts"]["environment"] == len(
+        tables_manifest["environment_macros"]
+    )
+    assert "\\newcommand{\\EnvGitCommitShort}" in env_tex
+    assert "\\newcommand{\\EnvOsRelease}" in env_tex
+    assert "\\newcommand{\\EnvGitCommitShort}" not in frozen_tex
+    assert "MedianUs" not in frozen_tex
+    assert "\\newcommand{\\NumFormalDistinctStates}{4648}" in frozen_tex
+    assert "\\newcommand{\\NumFormalDistinctStates}" not in env_tex
+    tables_tex = (
+        output_dir / "tables_empirical.tex"
+    ).read_text(encoding="utf-8")
 
     assert tables_manifest["table_count"] == 15
     summary_hash = tables_manifest["sources"][
@@ -427,7 +455,7 @@ def test_build_paper_tables_smoke(
         r"\newcommand{\NumTraceReplayFaultSignatures}{10}",
         r"\newcommand{\NumTraceReplayFaultStartStates}{4}",
     ):
-        assert expected_macro in numbers_tex
+        assert expected_macro in all_numbers_tex
 
     for expected_label in (
         r"\label{tab:t1-env-manifest}",

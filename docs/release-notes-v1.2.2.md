@@ -1,25 +1,34 @@
-# Cloud Security Labs v1.2.1 — Release Notes
+# Cloud Security Labs v1.2.2 — Release Notes
 
-**Prepared:** 2026-12-16
+**Prepared:** 2026-12-17
 
-**Version:** `1.2.1`
+**Version:** `1.2.2`
 
 **License:** MIT
 
-**DOI (version):** [10.5281/zenodo.25272054](https://doi.org/10.5281/zenodo.25272054)
+**Concept DOI (all versions):** [10.5281/zenodo.25272053](https://doi.org/10.5281/zenodo.25272053)
 
-**Concept DOI:** [10.5281/zenodo.25272053](https://doi.org/10.5281/zenodo.25272053)
+**v1.2.2 version DOI:** `[VERSION-DOI-v1.2.2]` (pending Zenodo publication)
+
+This release supersedes v1.2.1 (DOI 10.5281/zenodo.25272054), which contained only licensing and citation metadata and must not be cited as the research artifact.
+
+## Citing this artifact
+
+- **Concept DOI (always-latest pointer):** [10.5281/zenodo.25272053](https://doi.org/10.5281/zenodo.25272053)
+- **v1.2.2 version DOI:** `[VERSION-DOI-v1.2.2]` — fill from the Zenodo record after publication.
+- **v1.2.1 (metadata-only):** [10.5281/zenodo.25272054](https://doi.org/10.5281/zenodo.25272054) — do not cite as the research artifact.
 
 ## Summary
 
-Cloud Security Labs v1.2.1 is the frozen research artifact for the accompanying
+Cloud Security Labs v1.2.2 is the frozen research artifact for the accompanying
 Springer chapter and *Computers & Security* manuscript. It adds a reproducible
 manuscript harness, a TLA+ specification of fail-closed remediation with an
 exhaustive Python checker, pure-Python CTMC quorum and rollback solvers, trace
 replay and traceability analysis, and a LaTeX table generator. The release also
 hardens the remediation path with atomic writes, byte-identical rollback, and
 unconditional failure containment, and records an explicit Linux/Windows test
-baseline.
+baseline. Deterministic LaTeX macros are separated from environment-dependent
+macros and pinned by a committed SHA-256 digest.
 
 ## Verified artifact numbers (Linux, pinned)
 
@@ -40,7 +49,8 @@ pinned dependencies from `requirements-experiments.txt`.
 | Formal invariants | 7/7 over 4,648 distinct states |
 | Trace replay | 48/48 traces, 5,536/5,536 trial-weighted; 48/48 terminal states matched |
 | Traceability | 69/69 unique pytest node IDs across 10 control objectives |
-| LaTeX outputs | 15 tables, 149 unique macros |
+| LaTeX outputs | 15 tables, 150 unique macros (133 frozen, 17 environment-dependent) |
+| Frozen macro digest | `numbers_frozen.tex` verified against `numbers_frozen.sha256` on Python 3.12 and 3.13 |
 | Artifact manifest | 12 artifacts, 97 input files, SHA-256 manifest verified |
 
 ## Formal model
@@ -86,16 +96,20 @@ numbers. The Linux workflow is
 artifacts and fails on any invariant, guard-kill, outcome-matrix, tamper,
 fault-injection, CTMC, trace-replay, or traceability failure.
 
-The tracked LaTeX output is `artifacts/paper/latex/numbers.tex`, with
-`tables_empirical.tex` and `tables_manifest.json` alongside it. `numbers.tex`
-embeds run-environment provenance and platform-dependent pytest duration, skip,
-and wall-clock latency macros. The committed copy is the Windows rendering;
-Linux CI verifies that all environment-independent result macros are identical.
+The tracked LaTeX outputs are `numbers.tex` (a thin wrapper that inputs both
+macro files), `numbers_frozen.tex` (deterministic counts, outcomes, invariants,
+matrices, and seeded CTMC probabilities), `numbers_frozen.sha256`,
+`numbers_env.tex` (commit, Python, OS, CPU/RAM, latency, and pytest timing
+macros), `tables_empirical.tex`, and `tables_manifest.json`. CI recomputes the
+SHA-256 of `numbers_frozen.tex`, requires it to match the committed
+`numbers_frozen.sha256`, and confirms the digest is identical on Python 3.12
+and 3.13. The committed frozen macro file and digest come from the Linux CI
+run.
 
 ## Provenance
 
-The experiment environment manifest records base commit
-`ae2fcf6738460c044b1d55f713cc3c32dd827093`, version `1.2.1`, Python 3.14.2 on
-Windows for the committed local rendering, and the dirty working tree used to
-prepare the release. Linux CI regenerates the same result macros on Python 3.12
-and 3.13. No git tag or GitHub release is created by this preparation step.
+The environment manifest records the checked-out commit, version `1.2.2`, Python
+version, OS, and host details for each rendering. Linux CI regenerates the
+result and environment macros on Python 3.12 and 3.13; only the environment
+macros differ between hosts. The v1.2.1 tag and GitHub release predate this
+artifact and remain metadata-only.

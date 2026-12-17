@@ -42,9 +42,10 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-experiments.txt
 
-      - name: Preserve committed LaTeX numbers
+      - name: Preserve committed frozen macro hash
         run: |
-          cp artifacts/paper/latex/numbers.tex /tmp/numbers.committed.tex
+          cp artifacts/paper/latex/numbers_frozen.tex /tmp/numbers_frozen.committed.tex
+          cp artifacts/paper/latex/numbers_frozen.sha256 /tmp/numbers_frozen.committed.sha256
 
       - name: Run test suite with JUnit report
         run: |
@@ -62,72 +63,125 @@ jobs:
         run: |
           python scripts/build_paper_tables.py
 
-      - name: Verify environment-independent LaTeX macros
+      - name: Verify frozen LaTeX macro hash
         if: env.SECASSURANCE_FAST != '1'
         run: |
           python - <<'PY'
-          import difflib
+          import hashlib
           import re
           import sys
           from pathlib import Path
 
-          committed = Path("/tmp/numbers.committed.tex").read_text(
-              encoding="utf-8"
+          latex = Path("artifacts/paper/latex")
+          frozen = latex / "numbers_frozen.tex"
+          generated_sha_file = latex / "numbers_frozen.sha256"
+          numbers = latex / "numbers.tex"
+
+          committed_tex = Path("/tmp/numbers_frozen.committed.tex")
+          committed_sha_file = Path(
+              "/tmp/numbers_frozen.committed.sha256"
           )
-          generated = Path(
-              "artifacts/paper/latex/numbers.tex"
-          ).read_text(encoding="utf-8")
 
-          # These macros are intentionally platform- or host-dependent:
-          # run provenance, pytest duration/skips, and wall-clock latency.
-          variable_names = {
-              "NumTestPassed",
-              "NumTestSkipped",
-              "NumTestDurationSeconds",
-          }
+          def sha256(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
 
-          def normalize(text):
-              lines = []
-              for line in text.splitlines():
-                  match = re.match(
-                      r"\\newcommand\{\\([^}]+)\}",
-                      line,
-                  )
-                  name = match.group(1) if match else ""
-                  if (
-                      name.startswith("Env")
-                      or name.startswith("NumEnv")
-                      or name in variable_names
-                      or "MedianUs" in name
-                  ):
-                      lines.append(
-                          f"\\newcommand{{\\{name}}}"
-                          "{<platform-variant>}"
-                      )
-                  else:
-                      lines.append(line)
-              return "\n".join(lines)
-
-          expected = normalize(committed)
-          actual = normalize(generated)
-
-          if expected != actual:
-              diff = difflib.unified_diff(
-                  expected.splitlines(),
-                  actual.splitlines(),
-                  fromfile="committed/numbers.tex",
-                  tofile="linux/numbers.tex",
-                  lineterm="",
-              )
-              print("\n".join(diff))
+          actual = sha256(frozen)
+          generated_recorded = generated_sha_file.read_text(
+              encoding="utf-8"
+          ).split()[0]
+          if generated_recorded != actual:
               sys.exit(
-                  "LaTeX numbers differ beyond documented "
-                  "platform-dependent macros."
+                  "Generated numbers_frozen.sha256 does not match "
+                  "generated numbers_frozen.tex"
+              )
+
+          committed_recorded = committed_sha_file.read_text(
+              encoding="utf-8"
+          ).split()[0]
+          committed_actual = sha256(committed_tex)
+          if committed_actual != committed_recorded:
+              sys.exit(
+                  "Committed numbers_frozen.tex does not match "
+                  "committed numbers_frozen.sha256"
+              )
+
+          if actual != committed_recorded:
+              sys.exit(
+                  "Frozen LaTeX hash mismatch: "
+                  f"committed {committed_recorded}, generated {actual}"
+              )
+
+          numbers_text = numbers.read_text(encoding="utf-8")
+          for token in (
+              "\\input{numbers_frozen.tex}",
+              "\\input{numbers_env.tex}",
+          ):
+              if token not in numbers_text:
+                  sys.exit(
+                      f"Thin numbers.tex is missing {token}"
+                  )
+
+          frozen_text = frozen.read_text(encoding="utf-8")
+          names = re.findall(
+              r"\\newcommand\{\\([A-Za-z]+)\}",
+              frozen_text,
+          )
+          leaked = sorted(
+              name
+              for name in names
+              if name.startswith("Env")
+              or name.startswith("NumEnv")
+              or "MedianUs" in name
+              or "P95" in name
+              or "P99" in name
+              or name.endswith("DurationSeconds")
+          )
+          if leaked:
+              sys.exit(
+                  "Environment-dependent macros leaked into "
+                  f"numbers_frozen.tex: {leaked}"
               )
 
           print(
-              "LaTeX numbers match the committed artifact for all "
-              "environment-independent macros."
+              "Frozen LaTeX hash verified on Python "
+              f"{'.'.join(map(str, __import__('sys').version_info[:3]))}: "
+              f"{actual} ({len(names)} macros)"
+          )
+          PY
+
+      - name: Verify numbers_env.tex contains provenance macros
+        if: env.SECASSURANCE_FAST != '1'
+        run: |
+          python - <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          env_text = Path(
+              "artifacts/paper/latex/numbers_env.tex"
+          ).read_text(encoding="utf-8")
+          names = set(
+              re.findall(
+                  r"\\newcommand\{\\([A-Za-z]+)\}",
+                  env_text,
+              )
+          )
+          required = {
+              "EnvGitCommitShort",
+              "EnvOsRelease",
+              "EnvPythonVersion",
+              "NumEnvCpuLogical",
+              "NumEnvMemoryGiB",
+              "NumTestDurationSeconds",
+          }
+          missing = sorted(required - names)
+          if missing:
+              sys.exit(
+                  f"numbers_env.tex is missing provenance macros: {missing}"
+              )
+          print(
+              "numbers_env.tex contains "
+              f"{len(names)} environment-dependent macros"
           )
           PY
 
@@ -175,3 +229,58 @@ jobs:
           name: paper-artifacts-py${{ matrix.python-version }}
           path: artifacts/
           if-no-files-found: error
+
+  frozen-parity:
+    needs: manuscript-artifacts
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download matrix artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: paper-artifacts-py*
+          path: ci
+
+      - name: Compare frozen hash across Python versions
+        run: |
+          python - <<'PY'
+          import hashlib
+          import sys
+          from pathlib import Path
+
+          roots = sorted(Path("ci").glob("paper-artifacts-py*"))
+          if len(roots) != 2:
+              sys.exit(
+                  "Expected artifacts for Python 3.12 and 3.13, "
+                  f"found {[root.name for root in roots]}"
+              )
+
+          results = {}
+          for root in roots:
+              latex = root / "paper" / "latex"
+              frozen = latex / "numbers_frozen.tex"
+              recorded = (
+                  latex / "numbers_frozen.sha256"
+              ).read_text(encoding="utf-8").split()[0]
+              actual = hashlib.sha256(
+                  frozen.read_bytes()
+              ).hexdigest()
+              if recorded != actual:
+                  sys.exit(
+                      f"{root.name}: numbers_frozen.sha256 does not "
+                      "match numbers_frozen.tex"
+                  )
+              results[root.name] = actual
+
+          unique = set(results.values())
+          for name, digest in sorted(results.items()):
+              print(f"{name}: {digest}")
+          if len(unique) != 1:
+              sys.exit(
+                  "numbers_frozen.tex differs across Python versions"
+              )
+          print(
+              "Frozen LaTeX macros are identical across "
+              f"{len(results)} Python versions: {unique.pop()}"
+          )
+          PY

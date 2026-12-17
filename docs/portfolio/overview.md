@@ -56,7 +56,7 @@ The end-to-end demo changes PermitRootLogin from yes to no inside an isolated SS
 - Docker Build Check passing
 - Security Checker Test passing
 - Security Assurance Gate passing
-- v1.2.1 release prepared
+- v1.2.2 release prepared
 
 ## Professional Relevance
 

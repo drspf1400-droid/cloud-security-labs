@@ -28,4 +28,5 @@ artifacts/paper/*
 !artifacts/paper/latex/
 artifacts/paper/latex/*
 !artifacts/paper/latex/*.tex
+!artifacts/paper/latex/numbers_frozen.sha256
 !artifacts/paper/latex/tables_manifest.json

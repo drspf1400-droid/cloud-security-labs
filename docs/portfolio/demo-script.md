@@ -69,7 +69,7 @@ Run:
 
     make test
 
-Explain that the v1.2.1 release has 373 passing tests on Linux CI and GitHub Actions checks for the security pipeline, Docker build, and Security Assurance Gate.
+Explain that the v1.2.2 release has 373 passing tests on Linux CI and GitHub Actions checks for the security pipeline, Docker build, and Security Assurance Gate.
 
 ## 4:45-5:00 — Close
 

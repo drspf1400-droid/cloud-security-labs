@@ -1,7 +1,7 @@
 [![Docker Build Check](https://github.com/drspf1400-droid/cloud-security-labs/actions/workflows/docker-build.yml/badge.svg)](https://github.com/drspf1400-droid/cloud-security-labs/actions/workflows/docker-build.yml)
 [![Security Checker Test](https://github.com/drspf1400-droid/cloud-security-labs/actions/workflows/security-test.yml/badge.svg)](https://github.com/drspf1400-droid/cloud-security-labs/actions/workflows/security-test.yml)
 [![Security Assurance Gate](https://github.com/drspf1400-droid/cloud-security-labs/actions/workflows/security-gate.yml/badge.svg)](https://github.com/drspf1400-droid/cloud-security-labs/actions/workflows/security-gate.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25272054.svg)](https://doi.org/10.5281/zenodo.25272054)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25272053.svg)](https://doi.org/10.5281/zenodo.25272053)
 
 # Cloud Security Assurance — Human-Controlled AI Security Automation
 
@@ -9,7 +9,8 @@ A security engineering MVP that transforms structured security findings into
 policy-aware, human-controlled remediation decisions using advisory AI,
 verification, rollback, execution evidence, and CI security gates.
 
-**Stable release:** `v1.2.1`  
+**Stable release:** `v1.2.2`
+
 **Validation:** `373 automated tests (373 passed on Linux CI; 371 passed + 2 platform skips on Windows)`
 
 ## Why This Project Matters
@@ -103,7 +104,7 @@ It demonstrates:
 
 ## Current Release
 
-**Cloud Security Assurance MVP v1.2.1**
+**Cloud Security Assurance MVP v1.2.2**
 
 Current validation baseline:
 
@@ -208,11 +209,13 @@ oracle because TLC is optional. The Linux CI workflow
 and 3.13 and uploads the generated artifacts.
 
 Generated LaTeX text outputs are tracked under `artifacts/paper/latex/`; large
-JSON and XML artifacts remain gitignored. `numbers.tex` embeds run-environment
-provenance plus pytest duration/skip and wall-clock latency macros, so its
-Linux CI rendering intentionally differs from the committed Windows rendering
-in those fields only. CI verifies that every environment-independent result
-macro is identical.
+JSON and XML artifacts remain gitignored. `numbers.tex` is a thin wrapper that
+inputs `numbers_frozen.tex` (deterministic counts, outcomes, invariants,
+matrices, and seeded CTMC probabilities) and `numbers_env.tex` (commit, Python,
+OS, CPU/RAM, timing, test-duration, and skip macros). CI computes the SHA-256
+of `numbers_frozen.tex`, fails unless it matches the committed
+`numbers_frozen.sha256`, and verifies the digest is identical on Python 3.12
+and 3.13. Only the environment macros may vary between hosts.
 
 ## Run the MVP Directly
 
@@ -330,7 +333,7 @@ behavior for unsafe assessments.
 See:
 
 - `docs/security-assurance-mvp.md`
-- `docs/release-notes-v1.2.1.md`
+- `docs/release-notes-v1.2.2.md`
 - `SECURITY.md`
 
 ## License
@@ -340,20 +343,25 @@ This project is released under the MIT License. See [`LICENSE`](LICENSE).
 ## Citation
 
 If you use this software, please cite it using the metadata in
-[`CITATION.cff`](CITATION.cff) or the archived Zenodo record:
+[`CITATION.cff`](CITATION.cff) or the archived Zenodo record. The Concept DOI
+is the canonical in-repo identifier and always resolves to the latest version.
 
-- **Version DOI (v1.2.1):** [10.5281/zenodo.25272054](https://doi.org/10.5281/zenodo.25272054)
-- **Concept DOI (all versions):** [10.5281/zenodo.25272053](https://doi.org/10.5281/zenodo.25272053)
+| Identifier | DOI | Policy |
+| --- | --- | --- |
+| Concept DOI (all versions) | [10.5281/zenodo.25272053](https://doi.org/10.5281/zenodo.25272053) | Canonical; always-latest pointer |
+| v1.2.2 version DOI | `[pending]` | Fill from the Zenodo record after publication |
+| v1.2.1 (metadata-only) | [10.5281/zenodo.25272054](https://doi.org/10.5281/zenodo.25272054) | Do not cite as the research artifact |
 
 ```bibtex
 @software{pashmforoush_cloud_security_labs_2026,
   author    = {Pashmforoush, Sanaz},
   title     = {Cloud Security Labs: Human-Controlled AI Security Assurance},
-  version   = {v1.2.1},
+  version   = {1.2.2},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.25272054},
-  url       = {https://doi.org/10.5281/zenodo.25272054},
+  doi       = {10.5281/zenodo.25272053},
+  url       = {https://doi.org/10.5281/zenodo.25272053},
+  note      = {Version 1.2.2},
   orcid     = {https://orcid.org/0009-0004-1209-1277}
 }
 ```
