@@ -44,7 +44,7 @@ pinned dependencies from `requirements-experiments.txt`.
 | Guard-kill matrix | 12/12 |
 | Outcome matrix | 24/24 rows; 1 observed mutation |
 | Tamper matrix | 34/34 |
-| Fault injection | 5,500/5,500 successful safety outcomes (8 cells; fixed seed 20261216) |
+| Fault injection | 5,500/5,500 trials followed the expected path under seeded faults (475 remediated, 523 verified rollback, 323 pre-commit apply failures with no mutation, 679 expected CRITICAL containment outcomes); these exercise containment paths and are not field failure-rate estimates |
 | Quorum benchmark | 20 cells × 500 repetitions, 10 warmup iterations |
 | Formal invariants | 7/7 over 4,648 distinct states |
 | Trace replay | 48/48 traces, 5,536/5,536 trial-weighted; 48/48 terminal states matched |
